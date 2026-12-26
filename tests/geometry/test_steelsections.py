@@ -448,3 +448,18 @@ def test_rect_height_and_width():
     section_name = "Rect100.3x10"
     height, width = ss._rect_height_and_width(section_name)
     assert ((height == 100.3) and (width == 10)) is True
+
+
+def test_corner_radii_follow_the_manufacture():
+    """Outer radius 1.5t in EN 10210-2 (hot), at least 2t in EN 10219-2 (cold)
+    """
+    for section_type in ("RHS", "SHS"):
+        df = ss.import_section_database(section_type)
+        hot = df["r_o"] / df["t"] < 1.75
+        assert (df["manufacture"][hot] == "hot").all()
+        assert (df["manufacture"][~hot] == "cold").all()
+
+
+def test_L200x150x12():
+    section = ss.get("L200x150x12")
+    assert (section.h, section.b, section.t) == (200, 150, 12)
